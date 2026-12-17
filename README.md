@@ -4,7 +4,7 @@
 
 Created by **[akshng](https://github.com/akshng)** · Open source under the [Apache License 2.0](LICENSE), built for students to learn from and use.
 
-WorldView is a local-first world-intelligence and markets terminal: an interactive 3D globe of real-world events from **88 free, public, keyless sources** (disasters, weather, conflict and news, central banks, sanctions, regulators, outages, cyber, aviation, space weather…), normalised into one event model, deduplicated, scored and traceable to their sources — plus market pages, country dossiers, a "plot anything" map, a Google-Earth-style 3D drop-in view and an on-device AI analyst that can answer any question.
+WorldView is a local-first world-intelligence and markets terminal: an interactive 3D globe of real-world events from **86 free, public, keyless sources** (disasters, weather, conflict and news, central banks, sanctions, regulators, outages, cyber, aviation, space weather…), normalised into one event model, deduplicated, scored and traceable to their sources — plus market pages, country dossiers, a "plot anything" map, a Google-Earth-style 3D drop-in view and an on-device AI analyst that can answer any question.
 
 ![WorldView: live events on a 3D globe, with the layer list and live feed](docs/screenshots/globe.jpg)
 
@@ -89,7 +89,7 @@ Secrets are read only on the server (`src/lib/env.ts`, guarded by `server-only`)
 
 ## Data sources (V1)
 
-> This table lists the original sources; there are now 88. The complete, current list with caveats is in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+> This table lists the original sources; there are now 86. The complete, current list with caveats is in [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
 | Source | Categories | Refresh | Key |
 | --- | --- | --- | --- |
@@ -129,7 +129,6 @@ Secrets are read only on the server (`src/lib/env.ts`, guarded by `server-only`)
 | US State Department travel advisories | Level 2–4 advisories updated in the last 30 days | 6 h | none |
 | UK FCDO foreign travel advice (GOV.UK Content API) | Destinations updated in the last 30 days where the FCDO advises against all / all but essential travel (whole country or parts) | 6 h | none |
 | Government of Canada travel advisories | "Avoid non-essential travel" / "Avoid all travel" advisories updated in the last 30 days | 6 h | none |
-| Australian Smartraveller | Level 3–4 advice (reconsider your need to travel, do not travel) updated in the last 30 days | 6 h | none |
 | Federal Register | US presidential documents (executive orders, proclamations, determinations) | 60 min | none |
 | adsb.lol community ADS-B | Aircraft squawking 7700 / 7600 / 7500 right now | 2 min | none |
 | WHO Disease Outbreak News | Disease outbreaks (Health) | 60 min | none |

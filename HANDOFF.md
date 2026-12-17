@@ -15,7 +15,7 @@ laid out, the rules the project follows, and what's left to do. Details live in 
 WorldView is a local "world intelligence + markets terminal": a 3D globe of live world events plus
 Bloomberg-style market pages and an AI analyst, built only from **free, public, keyless** data.
 
-- **88 data sources** feeding one event store: disasters, weather, conflict, news (42 outlets + GDELT),
+- **86 data sources** feeding one event store: disasters, weather, conflict, news (42 outlets + GDELT),
   official agencies (central banks, sanctions, SEC, DOJ, FDA, FEMA, UN, EU…), outages, cyber,
   aviation, space weather and more. Full list: `docs/DATA_SOURCES.md`.
 - **Pages** (left rail): World (globe), News, Countries, Markets, Charts, Analyst, Briefing, Planet, Energy,
@@ -77,7 +77,7 @@ Everything else has working defaults (see `.env.example`, every variable is docu
 
 ```bash
 npm run dev          # dev server (Turbopack) on :3000
-npm test             # vitest — 759 tests, all must pass
+npm test             # vitest — 768 tests, all must pass
 npm run lint         # eslint — 0 errors (3 known warnings)
 npx tsc --noEmit     # typecheck (run `npx next typegen` first on a fresh clone if route types are missing)
 npm run build        # production build — must say "Compiled successfully" with no "Type error"
@@ -189,7 +189,7 @@ tests/                    vitest suites
 
 ## 7. Current state (2026-11)
 
-Working and deployed on the owner's Mac: everything listed in section 1. 759 tests passing.
+Working and deployed on the owner's Mac: everything listed in section 1. 768 tests passing.
 
 Known caveats:
 - `src/components/globe/use-drop-in.ts` patches a MapLibre internal (feature-query scale at high

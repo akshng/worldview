@@ -181,7 +181,7 @@ export function SecurityPanel() {
           {data && data.failed.length > 0 && <p className="text-[11px] text-warn">Unavailable right now: {data.failed.join(", ")}</p>}
           <p className="text-[10.5px] text-faint">
             Sources: CISA Known Exploited Vulnerabilities catalog; NIST National Vulnerability Database (this product uses the NVD API but is not endorsed or
-            certified by the NVD); U.S. Department of State; UK FCDO (Open Government Licence); Global Affairs Canada; Australian Government Smartraveller.
+            certified by the NVD); U.S. Department of State; UK FCDO (Open Government Licence); Global Affairs Canada.
             Advisories are also shown on the map as Politics events.
           </p>
         </div>

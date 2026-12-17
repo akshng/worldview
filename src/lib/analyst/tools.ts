@@ -1181,7 +1181,7 @@ export const TOOLS: ToolDef[] = [
       return {
         data: { advisories: rows.map((x) => ({ government: x.government, place: x.place, advice: cut(x.advice, 160), updatedAt: x.updatedAt })) },
         summary: `${rows.length} advisories`,
-        source: "US State Dept, UK FCDO, Canada, Smartraveller",
+        source: "US State Dept, UK FCDO, Canada",
         asOf: latest(rows.map((x) => x.updatedAt)) ?? s.generatedAt,
         links: rows.flatMap((x) => (x.url ? [{ label: `${x.government}: ${x.place}`, url: x.url }] : [])).slice(0, 4),
       };

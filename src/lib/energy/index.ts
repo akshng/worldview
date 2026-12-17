@@ -6,12 +6,13 @@
  *  - Spain: Red Eléctrica REData (real-time peninsular demand, spot price, previous-day mix and CO₂).
  *  - France: RTE éCO2mix real-time via ODRE (consumption, production by fuel, CO₂ rate).
  *  - Germany: Bundesnetzagentur SMARD chart data (grid load, generation by fuel, day-ahead price).
- *  - Australia: AEMO NEM summary (regional demand and dispatch prices).
+ *  - Australia: AEMO NEMWEB dispatch files (regional demand and dispatch prices).
  *
  * Each grid loads independently; a failing grid keeps its last good copy (marked stale) or is
  * listed in `failed`. All timestamps are converted to UTC ISO strings. Cached 10 minutes.
  */
 import "server-only";
+import { strFromU8, unzipSync } from "fflate";
 import { userAgent } from "@/lib/env";
 
 export type FuelKey = "nuclear" | "wind" | "solar" | "hydro" | "bio" | "otherRenewable" | "gas" | "coal" | "oil" | "otherFossil" | "storage" | "imports" | "other";
@@ -314,7 +315,36 @@ export function nemToUtc(s: string): string | null {
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 }
 
-/** AEMO ELEC_NEM_SUMMARY → regional rows, total demand and demand-weighted mean price. */
+/** Newest DispatchIS zip in a NEMWEB directory listing (file names start with the AEST interval, so they sort by time). */
+export function latestDispatchFile(html: string): string | null {
+  return [...html.matchAll(/PUBLIC_DISPATCHIS_\d{12}_\d+\.zip/gi)].map((m) => m[0]).sort().pop() ?? null;
+}
+
+/**
+ * NEMWEB DispatchIS CSV (one 5-minute interval) → the rows parseNemSummary takes.
+ * "I" lines name a table's columns, "D" lines hold its data; prices and demand are in different tables.
+ */
+export function parseDispatchCsv(csv: string) {
+  const header = new Map<string, string[]>();
+  const rows = new Map<string, { SETTLEMENTDATE: string; REGIONID: string; PRICE?: number; TOTALDEMAND?: number }>();
+  for (const line of csv.split(/\r?\n/)) {
+    const f = line.split(",").map((x) => x.replace(/^"|"$/g, ""));
+    if (f[1] !== "DISPATCH" || (f[2] !== "PRICE" && f[2] !== "REGIONSUM")) continue;
+    if (f[0] === "I") header.set(f[2], f);
+    const cols = header.get(f[2]);
+    if (f[0] !== "D" || !cols) continue;
+    const at = (name: string) => f[cols.indexOf(name)];
+    const id = at("REGIONID"), date = at("SETTLEMENTDATE")?.replaceAll("/", "-");
+    if (!id || !date) continue;
+    const row = rows.get(id) ?? { SETTLEMENTDATE: date, REGIONID: id };
+    const value = num(at(f[2] === "PRICE" ? "RRP" : "TOTALDEMAND"));
+    if (value != null) row[f[2] === "PRICE" ? "PRICE" : "TOTALDEMAND"] = value;
+    rows.set(id, row);
+  }
+  return { ELEC_NEM_SUMMARY: [...rows.values()] };
+}
+
+/** Regional dispatch summary → regional rows, total demand and demand-weighted mean price. */
 export function parseNemSummary(j: { ELEC_NEM_SUMMARY?: Array<{ SETTLEMENTDATE?: string; REGIONID?: string; PRICE?: number; TOTALDEMAND?: number }> }) {
   const rows = j.ELEC_NEM_SUMMARY ?? [];
   const regions: RegionRow[] = rows
@@ -343,6 +373,13 @@ async function get<T = unknown>(url: string): Promise<T> {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()) as T;
 }
+async function getBytes(url: string): Promise<Uint8Array> {
+  const res = await fetch(url, { headers: { "User-Agent": userAgent() }, signal: AbortSignal.timeout(20_000), cache: "no-store" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return new Uint8Array(await res.arrayBuffer());
+}
+/** AEMO's public market files: one small zip per 5-minute dispatch interval. */
+const NEMWEB_DISPATCH = "https://nemweb.com.au/Reports/Current/DispatchIS_Reports/";
 /** Settle a part: value or null (recording the part name as missing). */
 async function part<T>(name: string, missing: string[], run: () => Promise<T | null>): Promise<T | null> {
   try {
@@ -449,10 +486,13 @@ async function loadDE(): Promise<Grid> {
 }
 
 async function loadNEM(): Promise<Grid> {
-  const r = parseNemSummary(await get("https://visualisations.aemo.com.au/aemo/apps/api/report/ELEC_NEM_SUMMARY"));
+  const file = latestDispatchFile(strFromU8(await getBytes(NEMWEB_DISPATCH)));
+  if (!file) throw new Error("no NEM dispatch file listed");
+  const csv = Object.values(unzipSync(await getBytes(NEMWEB_DISPATCH + file)))[0];
+  const r = parseNemSummary(parseDispatchCsv(csv ? strFromU8(csv) : ""));
   if (!r.demand) throw new Error("no NEM data");
   return {
-    id: "NEM", name: "Australia (NEM)", source: "AEMO NEM data dashboard", sourceUrl: "https://aemo.com.au/en/energy-systems/electricity/national-electricity-market-nem/data-nem/data-dashboard-nem",
+    id: "NEM", name: "Australia (NEM)", source: "AEMO NEMWEB", sourceUrl: "https://aemo.com.au/en/energy-systems/electricity/national-electricity-market-nem/data-nem/data-dashboard-nem",
     demand: r.demand, price: r.price, regions: r.regions, mix: null, carbonIntensity: null, renewableShare: null,
     missing: ["generation mix", "carbon intensity"],
     notes: ["National Electricity Market (eastern and southern states; excludes WA and NT). Prices are 5-minute regional dispatch prices."],

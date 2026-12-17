@@ -12,7 +12,6 @@ import type { DataSourceConnector } from "@/data-sources/types";
 import { travelAdvisoriesConnector } from "@/data-sources/travel-advisories";
 import { fcdoTravelConnector } from "@/data-sources/fcdo-travel";
 import { canadaTravelConnector } from "@/data-sources/canada-travel";
-import { smartravellerConnector } from "@/data-sources/smartraveller";
 import { advisoryChanges, parseKev, parseNvd, type AdvisoryChange, type KevSummary, type NvdCve } from "./parsers";
 
 export * from "./parsers";
@@ -44,7 +43,7 @@ export function nvdUrl(now: number, days = CVE_WINDOW_DAYS): string {
   return `${NVD_URL}?${q}`;
 }
 
-const TRAVEL = [travelAdvisoriesConnector, fcdoTravelConnector, canadaTravelConnector, smartravellerConnector] as unknown as DataSourceConnector<unknown>[];
+const TRAVEL = [travelAdvisoriesConnector, fcdoTravelConnector, canadaTravelConnector] as unknown as DataSourceConnector<unknown>[];
 
 async function load(): Promise<SecurityDashboard> {
   const now = Date.now();

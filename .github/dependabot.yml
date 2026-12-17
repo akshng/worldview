@@ -10,6 +10,17 @@ updates:
       # One PR for routine minor/patch bumps; majors and security fixes come separately.
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Held back on purpose. Remove an entry when the reason is gone.
+      # ESLint 10: eslint-plugin-react, -import and -jsx-a11y (via eslint-config-next) only support 9.
+      - dependency-name: eslint
+        update-types: [version-update:semver-major]
+      # TypeScript 7: typescript-eslint and eslint-config-next need < 6.1.
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # Types follow the newest Node version CI runs (24).
+      - dependency-name: "@types/node"
+        update-types: [version-update:semver-major]
     commit-message:
       prefix: deps
 

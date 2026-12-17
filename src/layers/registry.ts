@@ -1,6 +1,5 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { gzipSync } from "node:zlib";
 import { userAgent } from "@/lib/env";
 import type { LayerSnapshot, LiveLayerProvider } from "./types";
 import { aviationLayer } from "./aviation";
@@ -155,13 +154,12 @@ export function startLayerBackground() {
 export interface LayerBody {
   key: string;
   json: Buffer;
-  gzip: Buffer;
   etag: string;
 }
 const bodies: Map<string, LayerBody> = (g.__worldviewLayerBodies ??= new Map());
 
 /**
- * The API body for a layer, serialised and gzipped once per snapshot (and `presentKey`)
+ * The API body for a layer, serialised once per snapshot (and `presentKey`)
  * instead of on every request: the camera list is megabytes of JSON.
  */
 export async function getLayerBody(id: string): Promise<LayerBody> {
@@ -172,7 +170,7 @@ export async function getLayerBody(id: string): Promise<LayerBody> {
   if (hit?.key === key) return hit;
   const data = layer.present ? layer.present(snapshot.data) : snapshot.data;
   const json = Buffer.from(JSON.stringify({ ...snapshot, data, stale }));
-  const body: LayerBody = { key, json, gzip: gzipSync(json, { level: 6 }), etag: `"${createHash("sha1").update(json).digest("base64url").slice(0, 22)}"` };
+  const body: LayerBody = { key, json, etag: `"${createHash("sha1").update(json).digest("base64url").slice(0, 22)}"` };
   bodies.set(id, body);
   return body;
 }

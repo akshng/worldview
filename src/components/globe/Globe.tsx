@@ -1325,7 +1325,7 @@ export default function Globe({ window: win, live }: GlobeProps) {
       map.setFeatureState({ source: COUNTRIES_SOURCE, id: fid }, { chg: c.changePct });
       marketStateIds.current.push(fid);
     }
-  }, [live, mapMode, ready, countriesLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [live, mapMode, ready, countriesLoaded]);
 
   // ---- weather radar --------------------------------------------------------
   const radar = live?.layerId === "weather-radar" ? (live.data as RadarData) : null;

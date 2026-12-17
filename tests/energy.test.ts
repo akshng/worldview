@@ -8,7 +8,7 @@ import {
   parseElexonMid,
   parseGbGeneration,
   parseGbIntensity,
-  parseNemSummary,
+  latestDispatchFile, parseDispatchCsv, parseNemSummary,
   parseReeCo2,
   parseReeGeneration,
   parseSmard,
@@ -166,5 +166,25 @@ describe("Australia (AEMO NEM)", () => {
     expect(r.price?.value).toBeCloseTo((100 * 6000 - 16 * 581 + 86 * 6681) / 13262, 2);
     expect(r.price?.unit).toBe("A$/MWh");
     expect(parseNemSummary({}).demand).toBeNull();
+  });
+
+  it("reads the newest NEMWEB dispatch file: prices and demand come from separate tables", () => {
+    expect(latestDispatchFile('<A HREF="/Reports/PUBLIC_DISPATCHIS_202612171055_0000000554506001.zip">x</A><A HREF="/Reports/PUBLIC_DISPATCHIS_202612171100_0000000554506545.zip">y</A>')).toBe("PUBLIC_DISPATCHIS_202612171100_0000000554506545.zip");
+    expect(latestDispatchFile("<html></html>")).toBeNull();
+    const csv = [
+      "C,NEMP.WORLD,DISPATCHIS,AEMO,PUBLIC,2026/12/17,10:55:03",
+      "I,DISPATCH,PRICE,5,SETTLEMENTDATE,RUNNO,REGIONID,DISPATCHINTERVAL,INTERVENTION,RRP,EEP",
+      'D,DISPATCH,PRICE,5,"2026/12/17 11:00:00",1,NSW1,20261217084,0,93.1,0',
+      'D,DISPATCH,PRICE,5,"2026/12/17 11:00:00",1,VIC1,20261217084,0,-20,0',
+      "I,DISPATCH,REGIONSUM,9,SETTLEMENTDATE,RUNNO,REGIONID,DISPATCHINTERVAL,INTERVENTION,TOTALDEMAND,AVAILABLEGENERATION",
+      'D,DISPATCH,REGIONSUM,9,"2026/12/17 11:00:00",1,NSW1,20261217084,0,7684.79,17247.66',
+      'D,DISPATCH,REGIONSUM,9,"2026/12/17 11:00:00",1,VIC1,20261217084,0,3811.78,13261.05',
+    ].join("\r\n");
+    const r = parseNemSummary(parseDispatchCsv(csv));
+    expect(r.regions).toEqual([
+      { id: "NSW1", name: "New South Wales", demandMw: 7685, price: 93.1 },
+      { id: "VIC1", name: "Victoria", demandMw: 3812, price: -20 },
+    ]);
+    expect(r.demand).toMatchObject({ value: 11497, asOf: "2026-12-17T01:00:00.000Z" });
   });
 });
