@@ -47,7 +47,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.22.0",
-    "@electric-sql/pglite": "^0.5.8",
+    "@electric-sql/pglite": "^0.6.3",
     "@tanstack/react-virtual": "^3.14.13",
     "clsx": "^2.1.1",
     "fflate": "^0.8.3",
